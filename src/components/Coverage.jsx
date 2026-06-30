@@ -9,7 +9,7 @@ export default function Coverage() {
           kicker="Recognition coverage"
           title="Honest prototype today, real model path tomorrow."
         >
-          Full sign-language conversation requires trained recognition and language modeling. Verba now exposes
+          Full sign-language conversation requires trained recognition and language modeling. ALLHANDS now exposes
           the roadmap clearly while keeping the current live pipeline usable.
         </SectionHeader>
 

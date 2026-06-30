@@ -24,8 +24,9 @@
 }
 
 @media (max-width: 720px) {
-  .nav-links a:not(.nav-cta) {
-    display: none;
+  .nav-links {
+    gap: 12px;
+    font-size: 12px;
   }
 
   .section {

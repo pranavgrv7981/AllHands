@@ -73,7 +73,7 @@ export const conversationModes = [
   {
     label: 'Face-to-face',
     title: 'Live conversation assist',
-    body: 'A signer stands in front of the camera while Verba builds a spoken response stream for the listener.'
+    body: 'A signer stands in front of the camera while ALLHANDS builds a spoken response stream for the listener.'
   },
   {
     label: 'Classroom',
@@ -162,7 +162,7 @@ export const roadmap = [
   {
     time: 'Platform',
     title: 'Mobile and smart glasses',
-    body: 'Bring Verba to everyday communication, classrooms, meetings, healthcare, and public services.',
+    body: 'Bring ALLHANDS to everyday communication, classrooms, meetings, healthcare, and public services.',
     tag: 'Vision'
   }
 ];

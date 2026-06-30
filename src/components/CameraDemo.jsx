@@ -1,55 +1,137 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import SectionHeader from './SectionHeader.jsx';
 import ModelSwitcher from './ModelSwitcher.jsx';
-import { SIGN_SETS } from '../lib/aslRecognizer.js';
-import { useSignRecognition } from '../hooks/useSignRecognition.js';
 
 export default function CameraDemo() {
   const [activeModelId, setActiveModelId] = useState('gesture');
-  const ai = useSignRecognition(activeModelId);
+  const [isLive, setIsLive] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
+  
+  // Simulated state
+  const [cameraStatus, setCameraStatus] = useState('Camera offline (Demo mode)');
+  const [modelStatus, setModelStatus] = useState('No model loaded');
+  const [helper, setHelper] = useState('Backend disabled. Click Start Demo to see a simulation.');
+  const [detected, setDetected] = useState(null);
+  const [transcript, setTranscript] = useState([]);
+  const [aiSentence, setAiSentence] = useState('');
+  const [aiStatus, setAiStatus] = useState('');
 
-  const handleSwitch = (modelId, customUrl) => {
+  const handleSwitch = (modelId) => {
     setActiveModelId(modelId);
-    ai.handleModelSwitch(modelId, customUrl);
+    setIsSwitching(true);
+    setTimeout(() => {
+      setIsSwitching(false);
+      if (isLive) {
+        setModelStatus(`${modelId} model live`);
+      }
+    }, 600);
   };
 
-  const rawText = ai.transcript.length
-    ? ai.transcript.map(i => i.text).join(' ')
-    : 'Signs will appear here.';
+  const startDemo = () => {
+    setIsLive(true);
+    setCameraStatus('Simulation running');
+    setModelStatus(`${activeModelId} model live`);
+    setHelper('Simulating sign detection in real-time...');
+    setTranscript([]);
+    setAiSentence('');
+    setAiStatus('Waiting for signs...');
+  };
 
-  const signs = SIGN_SETS[activeModelId] ?? SIGN_SETS.gesture;
+  const clearTranscript = () => {
+    setTranscript([]);
+    setAiSentence('');
+    setDetected(null);
+    setAiStatus('Waiting for signs...');
+  };
+
+  // Run a fake simulation sequence when live
+  useEffect(() => {
+    if (!isLive) return;
+    
+    const sequence = [
+      { text: 'HELLO', wait: 1500 },
+      { text: 'WORLD', wait: 3000 },
+      { text: 'HOW', wait: 4500 },
+      { text: 'ARE', wait: 5500 },
+      { text: 'YOU', wait: 6500 },
+      { ai: 'Hello world, how are you today?', wait: 8000 }
+    ];
+    
+    const timeouts = sequence.map(item => {
+      return setTimeout(() => {
+        if (item.text) {
+          setDetected({ display: 'Detected sign', value: item.text, confidence: 0.95 });
+          setTranscript(prev => [...prev, { 
+            id: Math.random(), 
+            text: item.text, 
+            confidence: 0.95, 
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+          }]);
+        }
+        if (item.ai) {
+          setDetected(null);
+          setAiStatus('AI thinking...');
+          setTimeout(() => {
+            setAiSentence(item.ai);
+            setAiStatus('AI translated successfully');
+            setHelper('Simulation complete. Try clicking Reset to run again.');
+          }, 800);
+        }
+      }, item.wait);
+    });
+    
+    return () => timeouts.forEach(clearTimeout);
+  }, [isLive]);
+
+  const rawText = transcript.length
+    ? transcript.map(i => i.text).join(' ')
+    : 'Show me some signs to get started!';
 
   return (
     <section className="section camera-section" id="demo" aria-labelledby="demo-title">
       <div className="wrap">
         <SectionHeader
-          kicker="Live AI camera demo"
-          title="Sign language → real sentences, spoken aloud."
+          kicker="Let's sign together!"
+          title="Let's translate your hands into natural speech."
         >
-          Pick a model, open the camera, sign — Verba converts detections into text.
-          Every 3 signs the AI builds a natural sentence and speaks it.
+          Select a gesture model, wake up the camera, and start signing! ALLHANDS will read your hand movements
+          and translate them into full, natural English sentences that are spoken out loud.
         </SectionHeader>
 
-        {/* Model switcher — outside the camera frame, always visible */}
         <div className="model-switcher-row">
           <ModelSwitcher
             activeId={activeModelId}
             onSwitch={handleSwitch}
-            isSwitching={ai.isSwitching}
-            isLive={ai.isLive}
+            isSwitching={isSwitching}
+            isLive={isLive}
           />
         </div>
 
         <div className="camera-stage">
-          <div className={`camera-frame ${ai.isLive ? 'live' : ''}`} ref={ai.frameRef}>
-            <video className="camera-video" ref={ai.videoRef} autoPlay playsInline muted />
-            <canvas className="landmark-canvas" ref={ai.canvasRef} aria-hidden="true" />
+          <div className={`camera-frame ${isLive ? 'live' : ''}`}>
+            
+            {/* Fake video background */}
+            <div className="camera-video" style={{ 
+              backgroundColor: '#13151b', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              width: '100%',
+              height: '100%'
+            }}>
+              {isLive ? (
+                <div style={{ color: 'rgba(240,160,48,0.4)', fontSize: '1.2rem', animation: 'pulse 2s infinite' }}>
+                  [ Simulating Camera Feed ]
+                </div>
+              ) : null}
+            </div>
 
-            {!ai.isLive && (
+            {!isLive && (
               <div className="ai-empty">
                 <div>
-                  <strong>Start the live AI demo</strong>
-                  Allow camera, choose a model, sign — Verba translates to speech.
+                  <div className="companion-avatar" aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '1.2rem', animation: 'float 3s ease-in-out infinite' }}>👋</div>
+                  <strong>I'm ready to simulate!</strong>
+                  Backend processing is currently disabled. Click "Start Demo" to see a simulated UI walk-through of the detection process.
                 </div>
               </div>
             )}
@@ -58,9 +140,9 @@ export default function CameraDemo() {
             <div className="camera-topbar">
               <span className="status-pill">
                 <span className="pulse-dot" aria-hidden="true" />
-                {ai.cameraStatus}
+                {cameraStatus}
               </span>
-              <span className="status-pill">{ai.modelStatus}</span>
+              <span className="status-pill">{modelStatus}</span>
             </div>
 
             <span className="corner c1" aria-hidden="true" />
@@ -69,36 +151,36 @@ export default function CameraDemo() {
             <span className="corner c4" aria-hidden="true" />
 
             <aside className="model-note">
-              <strong>Supported signs</strong>
-              <span>{signs.length === 1 ? signs[0] : signs.slice(0, 20).join(' · ')}{signs.length > 20 ? ' …' : ''}</span>
+              <strong>Signs I know</strong>
+              <span>A · B · C · D · E · F · G · H · I · J · K · L …</span>
             </aside>
 
             <aside className="translation-panel" aria-label="Live translation output">
               <div className="translation-label">
-                <span>{ai.detected?.display || 'Detected sign'}</span>
-                <span>{ai.detected ? `${Math.round(ai.detected.confidence * 100)}%` : '--'}</span>
+                <span>{detected?.display || 'What I see'}</span>
+                <span>{detected ? `${Math.round(detected.confidence * 100)}%` : '--'}</span>
               </div>
               <div className="translation-text" aria-live="polite">
-                {ai.detected?.value || 'Show a hand sign'}
+                {detected?.value || 'Show me a sign! ✋'}
               </div>
-              <p className="translation-helper">{ai.helper}</p>
+              <p className="translation-helper">{helper}</p>
 
               <div className="sentence-output" aria-live="polite">{rawText}</div>
 
               <div className="ai-sentence-panel">
                 <div className="ai-sentence-label">
-                  <span>✦ AI sentence</span>
-                  <span className="ai-status-tag">{ai.aiStatus || 'waiting for signs…'}</span>
+                  <span>✦ AI Translated Sentence</span>
+                  <span className="ai-status-tag">{aiStatus || 'waiting for signs…'}</span>
                 </div>
                 <div className="ai-sentence-text" aria-live="polite">
-                  {ai.aiSentence || 'Sign 3+ gestures and AI will form a sentence here.'}
+                  {aiSentence || 'Sign 3 gestures, and I\'ll stitch them into a human sentence here.'}
                 </div>
               </div>
 
               <div className="transcript-list" aria-label="Recent transcript">
-                <span>Recent signs</span>
-                {ai.transcript.length ? (
-                  ai.transcript.slice(-4).map(item => (
+                <span>Words recorded</span>
+                {transcript.length ? (
+                  transcript.slice(-4).map(item => (
                     <div className="transcript-item" key={item.id}>
                       <strong>{item.text}</strong>
                       <em>{item.time} / {Math.round(item.confidence * 100)}%</em>
@@ -111,24 +193,20 @@ export default function CameraDemo() {
                 <div className="wave" aria-hidden="true">
                   {Array.from({ length: 10 }).map((_, i) => <span key={i} />)}
                 </div>
-                <span className="confidence">{ai.speechStatus}</span>
+                <span className="confidence">Speech muted in demo</span>
               </div>
 
               <div className="control-row">
-                <button className="ai-button" type="button" onClick={ai.start}
-                  disabled={ai.isStarting || ai.cameraStatus === 'AI running'}>
-                  {ai.isStarting ? 'Starting…' : ai.cameraStatus === 'AI running' ? 'AI Running' : 'Start'}
+                <button className="ai-button" type="button" onClick={startDemo}
+                  disabled={isLive}>
+                  {isLive ? 'Simulation Live' : 'Start Demo'}
                 </button>
-                <button className="ai-button secondary" type="button" onClick={ai.buildAiNow}
-                  disabled={!ai.transcript.length}>Build Sentence</button>
-                <button className="ai-button secondary" type="button" onClick={ai.speakAiSentence}
-                  disabled={!ai.aiSentence}>Speak AI</button>
-                <button className="ai-button secondary" type="button" onClick={ai.speakTranscript}
-                  disabled={!ai.transcript.length}>Speak Raw</button>
-                <button className="ai-button secondary" type="button" onClick={ai.copyTranscript}
-                  disabled={!ai.transcript.length}>Copy</button>
-                <button className="ai-button secondary" type="button" onClick={ai.clearTranscript}
-                  disabled={!ai.transcript.length}>Clear</button>
+                <button className="ai-button secondary" type="button" disabled={true}>Translate Now</button>
+                <button className="ai-button secondary" type="button" disabled={true}>Speak Sentence</button>
+                <button className="ai-button secondary" type="button" disabled={true}>Speak Words</button>
+                <button className="ai-button secondary" type="button" disabled={true}>Copy Text</button>
+                <button className="ai-button secondary" type="button" onClick={clearTranscript}
+                  disabled={!transcript.length && !aiSentence}>Reset</button>
               </div>
             </aside>
           </div>

@@ -3,6 +3,7 @@ import { normalizeGestureResult } from '../lib/aslRecognizer.js';
 import { createGestureRecognizer, switchModel, runGestureOnFrame, closeRecognizer } from '../lib/mediaPipe.js';
 import { speakText, stopSpeech } from '../lib/speech.js';
 import { buildSentence } from '../lib/sentenceBuilder.js';
+import { drawHand, clearCanvas } from '../lib/handDrawing.js';
 
 const STABLE_FRAMES   = 14;
 const REPEAT_COOLDOWN = 3000;
@@ -78,10 +79,20 @@ export function useSignRecognition(activeModelId = 'gesture') {
     if (loopRef.current) cancelAnimationFrame(loopRef.current);
     const run = () => {
       const video = videoRef.current;
+      const canvas = canvasRef.current;
       if (video && video.readyState >= 2 && recognizerRef.current) {
         const out = runGestureOnFrame(video, lastVideoTime.current);
         if (out) {
           lastVideoTime.current = out.time;
+          
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            clearCanvas(canvas, ctx);
+            if (out.results.landmarks) {
+              out.results.landmarks.forEach(l => drawHand(canvas, ctx, l));
+            }
+          }
+
           const result = normalizeGestureResult(out.results, modelIdRef.current);
           if (!result) {
             candidateRef.current = { sign: null, frames: 0 };
@@ -153,10 +164,16 @@ export function useSignRecognition(activeModelId = 'gesture') {
     setCameraStatus('Loading model…');
     setHelper('Downloading model (first run ~25 MB)…');
     try {
-      const rec = await createGestureRecognizer();
+      let rec;
+      if (modelIdRef.current === 'gesture') {
+        rec = await createGestureRecognizer();
+      } else {
+        rec = await switchModel(modelIdRef.current);
+      }
+      
       if (rec) {
         recognizerRef.current = rec;
-        setModelStatus('Gesture Recognizer – A to Z live');
+        setModelStatus(modelIdRef.current === 'gesture' ? 'Gesture Recognizer – A to Z live' : `${modelIdRef.current} model live`);
         setCameraStatus('AI running');
         setHelper('Full A–Z ASL active. Hold any sign ~1 s to capture it.');
         startLoop();

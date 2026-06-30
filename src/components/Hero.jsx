@@ -7,23 +7,23 @@ export default function Hero() {
         <div className="reveal">
           <div className="eyebrow">
             <span className="pulse-dot" aria-hidden="true" />
-            Real-time accessibility AI
+            Your friendly sign language companion
           </div>
           <h1 id="hero-title">
-            Every Gesture <span>Deserves A Voice.</span>
+            Hello! Let's talk with <span>our hands.</span>
           </h1>
           <p className="lead">
-            Verba turns sign language into text and speech through live hand tracking,
-            conversation transcripts, and an expandable AI recognition layer.
+            ALLHANDS is a warm, privacy-first helper. It listens to your hand gestures through your webcam,
+            displays the recognized words, and speaks them aloud so we can connect naturally.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#demo">
               <Icon name="play" />
-              Start Live Demo
+              Open Camera
             </a>
             <a className="btn btn-secondary" href="#features">
               <Icon name="plus" />
-              Explore System
+              See How It Works
             </a>
           </div>
           <div className="hero-proof" aria-label="Prototype capabilities">

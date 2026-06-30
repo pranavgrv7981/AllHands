@@ -9,7 +9,7 @@ export default function ConversationModes() {
           kicker="Conversation scenarios"
           title="Designed for the moments where communication needs to happen now."
         >
-          Verba is framed as an assistive conversation layer: fast enough for live interaction,
+          ALLHANDS is framed as an assistive conversation layer: fast enough for live interaction,
           calm enough for sensitive spaces, and structured enough for future model upgrades.
         </SectionHeader>
 

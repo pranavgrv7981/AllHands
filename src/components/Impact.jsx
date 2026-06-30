@@ -10,7 +10,7 @@ export default function Impact() {
           title="Reducing communication barriers where they matter most."
         >
           Communication barriers affect education, healthcare, employment, and everyday independence.
-          Verba is designed to make in-person conversations more immediate, inclusive, and human.
+          ALLHANDS is designed to make in-person conversations more immediate, inclusive, and human.
         </SectionHeader>
         <div className="stats reveal">
           {metrics.map((metric) => (

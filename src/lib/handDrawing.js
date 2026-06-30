@@ -23,12 +23,12 @@ export function clearCanvas(canvas, context) {
 export function drawHand(canvas, context, landmarks) {
   if (window.drawConnectors && window.drawLandmarks && window.HAND_CONNECTIONS) {
     window.drawConnectors(context, landmarks, window.HAND_CONNECTIONS, {
-      color: 'rgba(34, 211, 238, 0.92)',
+      color: 'rgba(240, 160, 48, 0.92)',
       lineWidth: 3
     });
     window.drawLandmarks(context, landmarks, {
       color: '#ffffff',
-      fillColor: '#22d3ee',
+      fillColor: '#f0a030',
       lineWidth: 1,
       radius: 4
     });
@@ -36,7 +36,7 @@ export function drawHand(canvas, context, landmarks) {
   }
 
   context.lineWidth = 3;
-  context.strokeStyle = 'rgba(34, 211, 238, 0.92)';
+  context.strokeStyle = 'rgba(240, 160, 48, 0.92)';
   context.beginPath();
   fallbackConnections.forEach(([from, to]) => {
     context.moveTo(landmarks[from].x * canvas.width, landmarks[from].y * canvas.height);
@@ -47,7 +47,7 @@ export function drawHand(canvas, context, landmarks) {
   landmarks.forEach((point) => {
     context.beginPath();
     context.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2);
-    context.fillStyle = '#22d3ee';
+    context.fillStyle = '#f0a030';
     context.fill();
     context.strokeStyle = '#ffffff';
     context.lineWidth = 1;

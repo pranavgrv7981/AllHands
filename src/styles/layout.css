@@ -41,8 +41,8 @@
   color: #03050a;
   font-size: 17px;
   font-weight: 900;
-  background: linear-gradient(135deg, #ffffff, #9cedff 55%, #a78bfa);
-  box-shadow: 0 12px 34px rgba(34, 211, 238, 0.18);
+  background: linear-gradient(135deg, #ffecd2, #f0a030 55%, #e8725a);
+  box-shadow: 0 12px 34px rgba(240, 160, 48, 0.18);
 }
 
 .nav-links {
@@ -55,12 +55,30 @@
 }
 
 .nav-links a {
+  position: relative;
   transition: color 160ms ease;
+  padding: 6px 0;
 }
 
 .nav-links a:hover,
 .nav-links a:focus-visible {
   color: #fff;
+}
+
+.nav-links a.active {
+  color: #f0a030;
+}
+
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #f0a030;
+  border-radius: 99px;
+  box-shadow: 0 0 8px rgba(240, 160, 48, 0.6);
 }
 
 .nav-cta {
@@ -95,7 +113,7 @@
 }
 
 .section-kicker {
-  color: var(--cyan);
+  color: #f0a030;
   font-size: 13px;
   text-transform: uppercase;
   font-weight: 900;
